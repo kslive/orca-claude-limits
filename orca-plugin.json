@@ -2,7 +2,8 @@
   "manifestVersion": 2,
   "id": "claude-limits",
   "name": "Claude Limits",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "license": "MIT",
   "description": "Track five-hour and weekly Claude usage windows in Orca. See the next reset and get notified when a profile is available again.",
   "engines": {
     "orca": ">=1.4.291"

@@ -22,7 +22,7 @@ Copy the repository’s clone URL from **Code** on GitHub. Run the first line, p
 
 ```sh
 printf 'Git URL  ' && read -r repo
-orca plugin install "$repo" --ref v1.0.0 --json
+orca plugin install "$repo" --ref v1.0.1 --json
 ```
 
 Review the publisher and access in Orca’s response. If you accept them, run its approval command. A private repository must be readable by Git on this Mac. Keep credentials out of the URL.
@@ -58,6 +58,6 @@ The extension uses the `ANTHROPIC_OAUTH_TOKEN` already present in the OMP proces
 
 This is an independent integration. Header formats and token compatibility can change. If a check fails, confirm that the selected Keychain entry is available and that the credential is allowed to use the service.
 
-[Development and updates](DEVELOPMENT.md) · [Manifest](orca-plugin.json) · [Profile example](accounts.example.json)
+[Development and updates](DEVELOPMENT.md) · [Manifest](orca-plugin.json) · [Profile example](accounts.example.json) · [MIT license](LICENSE)
 
 Includes [Geist](licenses/Geist.txt) and [Lucide](licenses/Lucide.txt).
