@@ -1,3 +1,5 @@
+import { connectWorkerLanguage } from '../shared/locale-worker.ts'
+import { tr } from '../shared/i18n.ts'
 // The profile list is local to this Mac. The worker keeps tokens out of plugin storage.
 import { installedKey } from '../installed-key.ts'
 import type { OrcaWorkerApi } from 'orca/worker'
@@ -50,7 +52,7 @@ function readToken(account: Account): Promise<string> {
     { timeout: 10_000 },
     (error, stdout) => {
       const token = String(stdout).trim()
-      if (error || !token.startsWith('sk-ant-oat')) reject(new Error('нет токена'))
+      if (error || !token.startsWith('sk-ant-oat')) reject(new Error(tr('нет токена')))
       else resolve(token)
     }
   )
@@ -86,11 +88,11 @@ function apiMessage(body: string): string {
 
 function probeError(status: number): ProbeError {
   const at = Date.now()
-  if (status === 401) return { at, kind: 'auth', text: 'Токен не принят — нужен новый: claude setup-token' }
-  if (status === 403) return { at, kind: 'auth', text: 'Доступ закрыт' }
-  if (status === 429) return { at, kind: 'server', text: 'Anthropic просит подождать' }
-  if (status >= 500) return { at, kind: 'server', text: `Anthropic недоступен (${status})` }
-  return { at, kind: 'server', text: `Ответ ${status}` }
+  if (status === 401) return { at, kind: 'auth', text: tr('Токен не принят — нужен новый: claude setup-token') }
+  if (status === 403) return { at, kind: 'auth', text: tr('Доступ закрыт') }
+  if (status === 429) return { at, kind: 'server', text: tr('Anthropic просит подождать') }
+  if (status >= 500) return { at, kind: 'server', text: tr('Anthropic недоступен ({0})', status) }
+  return { at, kind: 'server', text: tr('Ответ {0}', status) }
 }
 
 async function probe(token: string): Promise<ProbeResult> {
@@ -119,7 +121,7 @@ async function probe(token: string): Promise<ProbeResult> {
         })
       })
     } catch {
-      return { error: { at: Date.now(), kind: 'network', text: 'Нет связи с Anthropic' } }
+      return { error: { at: Date.now(), kind: 'network', text: tr('Нет связи с Anthropic') } }
     }
     const headers: Record<string, string> = {}
     response.headers.forEach((value, key) => {
@@ -141,7 +143,7 @@ async function probe(token: string): Promise<ProbeResult> {
     }
     return { error: probeError(response.status) }
   }
-  return { error: { at: Date.now(), kind: 'server', text: 'Anthropic не прислал лимиты' } }
+  return { error: { at: Date.now(), kind: 'server', text: tr('Anthropic не прислал лимиты') } }
 }
 
 // ------------------------------------------------------------------ данные из OMP
@@ -261,8 +263,8 @@ export default function activate(orca: OrcaWorkerApi): void {
       const reason = limitReason(before)
       orca.host
         .call('notifications.show', {
-          title: `${account.label} снова в строю`,
-          body: `${reason.charAt(0).toUpperCase()}${reason.slice(1)} обнулился — можно работать в OMP.`
+          title: tr('{0} снова в строю', account.label),
+          body: tr('{0}{1} обнулился — можно работать в OMP.', reason.charAt(0).toUpperCase(), reason.slice(1))
         })
         .catch((error: unknown) => orca.log(`notifications.show: ${String(error)}`))
     }
@@ -279,7 +281,7 @@ export default function activate(orca: OrcaWorkerApi): void {
         try {
           token = await readToken(account)
         } catch {
-          memoryEntry.error = { at: Date.now(), kind: 'keychain', text: 'Нет токена в связке ключей' }
+          memoryEntry.error = { at: Date.now(), kind: 'keychain', text: tr('Нет токена в связке ключей') }
           return
         }
         fingerprints.set(fingerprintOf(token), account.id)
@@ -340,6 +342,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     notifyRevived = settings.notifyRevived !== false
   }
 
+  const stopLanguage = connectWorkerLanguage(orca, publish)
   const ready = (async () => {
     if (setup) {
       publish()
@@ -371,7 +374,8 @@ export default function activate(orca: OrcaWorkerApi): void {
     runDue()
   })()
 
-  orca.settings.onDidChange(() => {
+  orca.settings.onDidChange((event) => {
+    if (event.key === 'language') return
     void applySettings().then(() => {
       publish()
       runDue()
@@ -394,12 +398,12 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.commands.register('open', async () => {
     const cli = orcaCli()
     if (!cli) {
-      orca.log('не нашёл CLI Orca, панель не открыть')
+      orca.log(tr('не нашёл CLI Orca, панель не открыть'))
       return
     }
     const { promise, resolve } = Promise.withResolvers<void>()
     execFile(cli, ['plugin', 'open', installedKey('claude-limits'), '--panel', PANEL_ID, '--json'], { timeout: 15_000 }, (error) => {
-      if (error) orca.log(`панель не открылась: ${error.message}`)
+      if (error) orca.log(tr('панель не открылась: {0}', error.message))
       resolve()
     })
     await promise
@@ -420,6 +424,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   }, TICK_MS)
 
   stopWorker = () => {
+    stopLanguage()
     clearInterval(tick)
     clearTimeout(scanTimer)
     clearTimeout(saveTimer)

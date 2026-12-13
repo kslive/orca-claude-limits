@@ -1,3 +1,4 @@
+import { tr } from './i18n.ts'
 // Лимиты подписки Claude по заголовкам ответов Anthropic (`anthropic-ratelimit-unified-*`).
 // Страница лимитов (/api/oauth/usage) долгоживущим токенам из `claude setup-token` закрыта (403: нет
 // права user:profile), но каждый ответ /v1/messages, и успешный, и 429, несёт состояние окон: 5 часов,
@@ -59,6 +60,7 @@ export type AccountView = {
   state: AccountState
   /** «недельный лимит», «лимит 5 часов» — почему аккаунт стоит. */
   reason: string | null
+  reasonKey?: string | null
   /** Когда аккаунт снова сможет работать. */
   revivesAt: number | null
   weekly: LimitWindow | null
@@ -153,18 +155,30 @@ export function revivalTime(snapshot: Snapshot): number | null {
 }
 
 const CLAIMS: Record<string, string> = {
-  five_hour: 'лимит 5 часов',
-  seven_day: 'недельный лимит',
-  seven_day_opus: 'недельный лимит Opus',
-  seven_day_sonnet: 'недельный лимит Sonnet'
+  get five_hour() { return tr('лимит 5 часов') },
+  get seven_day() { return tr('недельный лимит') },
+  get seven_day_opus() { return tr('недельный лимит Opus') },
+  get seven_day_sonnet() { return tr('недельный лимит Sonnet') }
 }
 
 /** «недельный лимит», «лимит 5 часов» — почему аккаунт получил отказ. */
+function claimKey(snapshot: Snapshot): string | null {
+  if (snapshot.claim && Object.hasOwn(CLAIMS, snapshot.claim)) return snapshot.claim
+  if (snapshot.windows['7d']?.verdict === 'rejected') return 'seven_day'
+  if (snapshot.windows['5h']?.verdict === 'rejected') return 'five_hour'
+  return null
+}
+
 export function limitReason(snapshot: Snapshot): string {
-  if (snapshot.claim && CLAIMS[snapshot.claim]) return CLAIMS[snapshot.claim]
-  if (snapshot.windows['7d']?.verdict === 'rejected') return CLAIMS.seven_day
-  if (snapshot.windows['5h']?.verdict === 'rejected') return CLAIMS.five_hour
-  return 'лимит'
+  const key = claimKey(snapshot)
+  return key ? CLAIMS[key] : tr('лимит')
+}
+
+// Render the reason in the frame's current language, even before the next
+// worker event. Older account views only carry a formatted reason.
+export function accountReason(view: Pick<AccountView, 'reason' | 'reasonKey'>): string {
+  if (view.reasonKey === undefined) return view.reason ?? tr('лимит')
+  return view.reasonKey && Object.hasOwn(CLAIMS, view.reasonKey) ? CLAIMS[view.reasonKey] : tr('лимит')
 }
 
 /** «7d_oi» → недельный лимит Fable (так его подписывает OMP), прочие «7d_x» — по имени. */
@@ -207,6 +221,7 @@ export function accountView(account: Account, memory: AccountMemory | undefined,
     ...base,
     state,
     reason: snapshot.verdict === 'rejected' ? limitReason(snapshot) : null,
+    reasonKey: snapshot.verdict === 'rejected' ? claimKey(snapshot) : null,
     revivesAt,
     weekly: current(snapshot.windows['7d'], snapshot.at, now),
     session: current(snapshot.windows['5h'], snapshot.at, now),
@@ -234,25 +249,25 @@ function tooltipLine(a: AccountView, now: number): string {
   switch (a.state) {
     case 'limited':
       return a.revivesAt === null
-        ? `${a.label} — ${a.reason}, время обнуления неизвестно`
-        : `${a.label} — ${a.reason} до ${whenShort(a.revivesAt, now)} (${left(a.revivesAt - now)})`
+        ? tr('{0} — {1}, время обнуления неизвестно', a.label, a.reason)
+        : tr('{0} — {1} до {2} ({3})', a.label, a.reason, whenShort(a.revivesAt, now), left(a.revivesAt - now))
     case 'reviving':
-      return `${a.label} — лимит обнулился, проверяю`
+      return tr('{0} — лимит обнулился, проверяю', a.label)
     case 'ok':
     case 'warning': {
       const week = a.weekly?.used
-      return `${a.label} — работает${week === null || week === undefined ? '' : `, неделя ${Math.round(week)}%`}`
+      return tr('{0} — работает{1}', a.label, week === null || week === undefined ? '' : tr(', неделя {0}%', Math.round(week)))
     }
     case 'error':
-      return `${a.label} — ${a.error ?? 'ошибка проверки'}`
+      return `${a.label} — ${a.error ?? tr('ошибка проверки')}`
     default:
-      return `${a.label} — ещё не проверен`
+      return tr('{0} — ещё не проверен', a.label)
   }
 }
 
 /** Значок в строке состояния: «Claude 1/3 · 12 ч 4 мин» — сколько аккаунтов работает и когда оживёт ближайший. */
 export function statusItem(view: LimitsView, now = Date.now()): StatusItem {
-  if (view.setup) return { text: 'Claude', tone: 'neutral', tooltip: 'Настройте профили Claude в accounts.json' }
+  if (view.setup) return { text: 'Claude', tone: 'neutral', tooltip: tr('Настройте профили Claude в accounts.json') }
   const total = view.accounts.length
   const alive = view.accounts.filter((a) => a.state === 'ok' || a.state === 'warning').length
   const known = view.accounts.some((a) => a.state !== 'unknown')
@@ -260,7 +275,7 @@ export function statusItem(view: LimitsView, now = Date.now()): StatusItem {
   const text = !known ? 'Claude …' : `Claude ${alive}/${total}${next ? ` · ${left((next.revivesAt as number) - now)}` : ''}`
   const tone: StatusItem['tone'] = known && alive === 0 ? 'danger' : 'neutral'
   const lines = view.accounts.map((a) => tooltipLine(a, now))
-  const hint = 'Нажмите, чтобы открыть панель.'
+  const hint = tr('Нажмите, чтобы открыть панель.')
   let tooltip = [...lines, hint].join('\n')
   while (tooltip.length > TOOLTIP_MAX && lines.length > 1) {
     lines.pop()

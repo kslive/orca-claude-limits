@@ -1,10 +1,12 @@
+**English** · [Russian](README.ru.md)
+
 ![Claude Limits for Orca. Three of four example profiles are available, with a countdown to the next reset.](assets/cover.png)
 
 # Claude Limits for Orca
 
 **Check when a Claude profile will be available again.** The status bar shows how many profiles are ready. Open the panel for the next reset, recent usage and a weekly bar for each profile.
 
-[Install](#install) · [Connect a profile](#connect-a-profile) · [Optional OMP integration](#optional-omp-integration) · [Requests and privacy](#requests-and-privacy)
+[Install](#install) · [Language](#language) · [Connect a profile](#connect-a-profile) · [Optional OMP integration](#optional-omp-integration) · [Requests and privacy](#requests-and-privacy)
 
 ## Read the two windows
 
@@ -14,18 +16,24 @@ A profile can have room left this week and still hit its five-hour limit. The pa
 
 The bar shows the percentage **used**. The plugin displays what the response headers report. Some responses omit a window or a reset time.
 
+## Language
+
+Click **EN** or **RU** next to the panel title. **Match Orca** follows the app language, with English for other locales. You can also select English or Russian in **Settings → Plugins → Claude Limits**. The language setting applies to this plugin on this Mac. It leaves your own content unchanged.
+
+*All screenshots show fictional data.*
+
 ## Install
 
-You need **Orca 1.4.291 or later** on macOS, the Orca CLI and a compatible Claude OAuth token already stored as a generic password in macOS Keychain. OMP is optional. The panel controls are in Russian.
+You need **Orca 1.4.291 or later** on macOS, the Orca CLI and a compatible Claude OAuth token already stored as a generic password in macOS Keychain. OMP is optional.
 
 Copy the repository’s clone URL from **Code** on GitHub. Run the first line, paste the URL at the prompt, then run the second line.
 
 ```sh
 printf 'Git URL  ' && read -r repo
-orca plugin install "$repo" --ref v1.0.1 --json
+orca plugin install "$repo" --ref v1.1.0 --json
 ```
 
-Review the publisher and access in Orca’s response. If you accept them, run its approval command. A private repository must be readable by Git on this Mac. Keep credentials out of the URL.
+Review the publisher and access in Orca’s response. If you accept them, run its approval command. Keep credentials out of the URL.
 
 ## Connect a profile
 
@@ -34,7 +42,7 @@ A fresh installation has **zero profiles**. It makes no usage probes until you c
 1. Open [accounts.example.json](accounts.example.json). Save a copy as `~/.config/orca-claude-limits/accounts.json`, creating the parent directory if necessary.
 2. Set `keychain.service` and `keychain.account` to the names of an existing generic password item. Only the names belong in this file. Keep the token itself in Keychain.
 3. Pick a stable, unique `id` and a short display `label`. Add another object for each additional profile. A short `note` is optional.
-4. Restart the plugin in Orca, or run `orca plugin restart` with the key shown by `orca plugin list --json`. Open **Лимиты Claude**.
+4. Restart the plugin in Orca, or run `orca plugin restart` with the key shown by `orca plugin list --json`. Open **Claude Limits**.
 
 The file is local to this Mac. Duplicate IDs, duplicate Keychain references and unknown fields cause the whole list to be rejected. Check the example and restart after correcting the file.
 

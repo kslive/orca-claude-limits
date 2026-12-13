@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "claude-limits",
   "name": "Claude Limits",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "license": "MIT",
   "description": "Track five-hour and weekly Claude usage windows in Orca. See the next reset and get notified when a profile is available again.",
   "engines": {
@@ -15,11 +15,11 @@
     "commands": [
       {
         "id": "open",
-        "title": "Лимиты Claude: открыть панель"
+        "title": "Open Claude Limits / Лимиты Claude: открыть панель"
       },
       {
         "id": "refresh",
-        "title": "Лимиты Claude: проверить аккаунты сейчас"
+        "title": "Refresh Claude Limits / Лимиты Claude: проверить аккаунты сейчас"
       }
     ],
     "statusBarItems": [
@@ -27,14 +27,14 @@
         "id": "limits",
         "text": "Claude …",
         "icon": "zap",
-        "tooltip": "Лимиты Claude: жду первой проверки",
+        "tooltip": "Claude Limits is waiting for its first check / Лимиты Claude: жду первой проверки",
         "command": "open"
       }
     ],
     "panels": [
       {
         "id": "main",
-        "title": "Лимиты Claude",
+        "title": "Claude Limits",
         "icon": "zap",
         "entry": "src/panel/index.html",
         "whenHidden": "keep"
@@ -43,8 +43,8 @@
     "settings": [
       {
         "key": "probeEvery",
-        "title": "Как часто проверять аккаунты",
-        "description": "Запрос к Haiku с лимитом в один токен ответа может расходовать квоту. Данные также поступают из OMP. Ручной режим отключает периодические запросы. Проверки при запуске, устаревании данных, отказе OMP или сбросе лимита возможны в любом режиме.",
+        "title": "Account checks / Как часто проверять аккаунты",
+        "description": "A one-token Haiku response can use quota. OMP also supplies usage data. Manual mode disables scheduled checks. Startup, stale data, OMP errors and resets may still trigger a check. / Запрос к Haiku с лимитом в один токен ответа может расходовать квоту. Данные также поступают из OMP. Ручной режим отключает периодические запросы. Проверки при запуске, устаревании данных, отказе OMP или сбросе лимита возможны в любом режиме.",
         "type": "string",
         "default": "30",
         "enum": [
@@ -54,18 +54,34 @@
           "manual"
         ],
         "enumLabels": [
-          "Каждые 15 минут",
-          "Каждые 30 минут",
-          "Раз в час",
-          "Только вручную"
+          "Every 15 minutes / Каждые 15 минут",
+          "Every 30 minutes / Каждые 30 минут",
+          "Hourly / Раз в час",
+          "Manual only / Только вручную"
         ]
       },
       {
         "key": "notifyRevived",
-        "title": "Сообщать, когда аккаунт снова в строю",
-        "description": "Уведомление Orca, когда лимит обнулился и Anthropic снова принимает запросы этого аккаунта.",
+        "title": "Notify when an account recovers / Сообщать, когда аккаунт снова в строю",
+        "description": "Show an Orca notification once the limit resets and Anthropic accepts requests again. / Уведомление Orca, когда лимит обнулился и Anthropic снова принимает запросы этого аккаунта.",
         "type": "boolean",
         "default": true
+      },
+      {
+        "key": "language",
+        "title": "Language / Язык",
+        "type": "string",
+        "default": "auto",
+        "enum": [
+          "auto",
+          "en",
+          "ru"
+        ],
+        "enumLabels": [
+          "Match Orca / Как в Orca",
+          "English",
+          "Русский"
+        ]
       }
     ]
   },
@@ -90,6 +106,16 @@
       "path": "assets/detail.png",
       "alt": "Four available example profiles with five-hour usage and weekly utilization bars.",
       "caption": "Read short-term and weekly usage together."
+    },
+    {
+      "path": "assets/ru-cover.png",
+      "alt": "Обратный отсчёт до сброса недельного лимита.",
+      "caption": "Узнайте, когда снова станет доступен профиль."
+    },
+    {
+      "path": "assets/ru-detail.png",
+      "alt": "Вымышленные профили Claude и расход за пять часов и неделю.",
+      "caption": "Два лимита для каждого профиля."
     }
   ]
 }
