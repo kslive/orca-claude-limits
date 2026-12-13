@@ -1,0 +1,10 @@
+[
+  {
+    "id": "sample",
+    "label": "Sample",
+    "keychain": {
+      "service": "example.claude",
+      "account": "sample"
+    }
+  }
+]

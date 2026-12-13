@@ -1,0 +1,94 @@
+{
+  "manifestVersion": 2,
+  "id": "claude-limits",
+  "name": "Claude Limits",
+  "version": "1.0.0",
+  "description": "Track five-hour and weekly Claude usage windows in Orca. See the next reset and get notified when a profile is available again.",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker/worker.ts",
+  "contributes": {
+    "commands": [
+      {
+        "id": "open",
+        "title": "Лимиты Claude: открыть панель"
+      },
+      {
+        "id": "refresh",
+        "title": "Лимиты Claude: проверить аккаунты сейчас"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "limits",
+        "text": "Claude …",
+        "icon": "zap",
+        "tooltip": "Лимиты Claude: жду первой проверки",
+        "command": "open"
+      }
+    ],
+    "panels": [
+      {
+        "id": "main",
+        "title": "Лимиты Claude",
+        "icon": "zap",
+        "entry": "src/panel/index.html",
+        "whenHidden": "keep"
+      }
+    ],
+    "settings": [
+      {
+        "key": "probeEvery",
+        "title": "Как часто проверять аккаунты",
+        "description": "Запрос к Haiku с лимитом в один токен ответа может расходовать квоту. Данные также поступают из OMP. Ручной режим отключает периодические запросы. Проверки при запуске, устаревании данных, отказе OMP или сбросе лимита возможны в любом режиме.",
+        "type": "string",
+        "default": "30",
+        "enum": [
+          "15",
+          "30",
+          "60",
+          "manual"
+        ],
+        "enumLabels": [
+          "Каждые 15 минут",
+          "Каждые 30 минут",
+          "Раз в час",
+          "Только вручную"
+        ]
+      },
+      {
+        "key": "notifyRevived",
+        "title": "Сообщать, когда аккаунт снова в строю",
+        "description": "Уведомление Orca, когда лимит обнулился и Anthropic снова принимает запросы этого аккаунта.",
+        "type": "boolean",
+        "default": true
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "notifications:show"
+    }
+  ],
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "A countdown to the next weekly reset, with three of four fictional profiles available."
+  },
+  "screenshots": [
+    {
+      "path": "assets/detail.png",
+      "alt": "Four available example profiles with five-hour usage and weekly utilization bars.",
+      "caption": "Read short-term and weekly usage together."
+    }
+  ]
+}
